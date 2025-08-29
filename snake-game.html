@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game - GitHub Style</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap');
+        
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            background: #0d1117;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            color: #f0f6fc;
+            line-height: 1.5;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            color: #f0f6fc;
+        }
+
+        .header .subtitle {
+            color: #8b949e;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .game-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 16px 32px rgba(1, 4, 9, 0.85);
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 8px;
+        }
+
+        .score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2ea043;
+        }
+
+        .high-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: #8b949e;
+        }
+
+        .sound-toggle {
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #f0f6fc;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .sound-toggle:hover {
+            background: #30363d;
+            border-color: #8b949e;
+        }
+
+        #gameCanvas {
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            background: #010409;
+            display: block;
+            margin: 0 auto 20px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        .controls {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            font-size: 14px;
+            color: #8b949e;
+        }
+
+        .controls .key {
+            display: inline-block;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            padding: 4px 8px;
+            margin: 0 2px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #f0f6fc;
+        }
+
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(1, 4, 9, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .game-over-content {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            min-width: 300px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .game-over h2 {
+            color: #f85149;
+            margin: 0 0 16px 0;
+            font-size: 24px;
+        }
+
+        .final-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            color: #2ea043;
+            margin: 16px 0;
+        }
+
+        button {
+            background: #238636;
+            color: #ffffff;
+            border: 1px solid rgba(240, 246, 252, 0.1);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin: 8px;
+        }
+
+        button:hover {
+            background: #2ea043;
+            border-color: rgba(240, 246, 252, 0.15);
+        }
+
+        button:active {
+            background: #1a7f37;
+        }
+
+        .github-corner {
+            position: fixed;
+            top: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+            z-index: 10;
+        }
+
+        .watermark {
+            text-align: center;
+            margin-top: 16px;
+            padding: 12px;
+            font-size: 14px;
+            color: #8b949e;
+            border-top: 1px solid #21262d;
+        }
+
+        .watermark strong {
+            color: #58a6ff;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🐍 Snake Game</h1>
+        <p class="subtitle">Classic snake game with modern design and sound effects</p>
+    </div>
+
+    <div class="game-container">
+        <div class="game-stats">
+            <div class="score">Score: <span id="score">0</span></div>
+            <div class="high-score">Best: <span id="highScore">0</span></div>
+            <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊 Sound ON</button>
+        </div>
+        
+        <canvas id="gameCanvas" width="480" height="480"></canvas>
+        
+        <div class="controls">
+            Use <span class="key">↑</span><span class="key">↓</span><span class="key">←</span><span class="key">→</span> or <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> to move • <span class="key">Space</span> to pause
+        </div>
+        
+        <div class="watermark">
+            Created by <strong>Advait Dwivedi</strong> ✨
+        </div>
+    </div>
+
+    <div class="game-over" id="gameOver">
+        <div class="game-over-content">
+            <h2>🎮 Game Over!</h2>
+            <div class="final-score">Final Score: <span id="finalScore">0</span></div>
+            <div id="newHighScore" style="color: #f79000; margin: 8px 0; display: none;">🎉 New High Score!</div>
+            <button onclick="restartGame()">🔄 Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const gameOverElement = document.getElementById('gameOver');
+        const finalScoreElement = document.getElementById('finalScore');
+        const newHighScoreElement = document.getElementById('newHighScore');
+        const soundToggleElement = document.getElementById('soundToggle');
+
+        // Game settings
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+
+        // Game state
+        let snake = [{x: 12, y: 12}];
+        let food = {};
+        let dx = 0;
+        let dy = 0;
+        let score = 0;
+        let highScore = localStorage.getItem('snakeHighScore') || 0;
+        let gameRunning = true;
+        let gamePaused = false;
+        let gameStarted = false;
+        let soundEnabled = true;
+        let animationFrame = 0;
+        let particles = [];
+
+        // Audio system
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration, type = 'sine') {
+            if (!soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playEatSound() {
+            playSound(800, 0.1);
+            setTimeout(() => playSound(1000, 0.1), 50);
+        }
+
+        function playGameOverSound() {
+            playSound(300, 0.2);
+            setTimeout(() => playSound(250, 0.2), 100);
+            setTimeout(() => playSound(200, 0.4), 200);
+        }
+
+        function playMoveSound() {
+            if (Math.random() < 0.1) { // Subtle random movement sound
+                playSound(150, 0.05, 'triangle');
+            }
+        }
+
+        // Particle system
+        class Particle {
+            constructor(x, y, color = '#2ea043') {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 4;
+                this.vy = (Math.random() - 0.5) * 4;
+                this.life = 60;
+                this.maxLife = 60;
+                this.color = color;
+                this.size = Math.random() * 3 + 2;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.1; // gravity
+                this.life--;
+                return this.life > 0;
+            }
+
+            draw() {
+                const alpha = this.life / this.maxLife;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createParticles(x, y, count = 8) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(
+                    x * gridSize + gridSize / 2,
+                    y * gridSize + gridSize / 2
+                ));
+            }
+        }
+
+        // Initialize game
+        function init() {
+            highScoreElement.textContent = highScore;
+            generateFood();
+            gameLoop();
+        }
+
+        // Generate random food position
+        function generateFood() {
+            food = {
+                x: Math.floor(Math.random() * tileCount),
+                y: Math.floor(Math.random() * tileCount),
+                pulseOffset: Math.random() * Math.PI * 2
+            };
+            
+            // Make sure food doesn't spawn on snake
+            for (let segment of snake) {
+                if (segment.x === food.x && segment.y === food.y) {
+                    generateFood();
+                    return;
+                }
+            }
+        }
+
+        // Draw game elements with enhanced graphics
+        function draw() {
+            animationFrame++;
+            
+            // Clear canvas with gradient background
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#010409');
+            gradient.addColorStop(1, '#0a0e1a');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid (subtle)
+            ctx.strokeStyle = 'rgba(48, 54, 61, 0.3)';
+            ctx.lineWidth = 0.5;
+            for (let x = 0; x <= canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            // Draw snake with gradient and idle animation
+            for (let i = 0; i < snake.length; i++) {
+                const segment = snake[i];
+                const isHead = i === 0;
+                
+                // Idle breathing animation
+                let breatheOffset = 0;
+                if (!gameStarted) {
+                    breatheOffset = Math.sin(animationFrame * 0.1) * 2;
+                }
+                
+                const x = segment.x * gridSize + breatheOffset;
+                const y = segment.y * gridSize + breatheOffset;
+                const size = gridSize - 4 + breatheOffset;
+                
+                // Create gradient for snake segments
+                const segmentGradient = ctx.createRadialGradient(
+                    x + size/2, y + size/2, 0,
+                    x + size/2, y + size/2, size/2
+                );
+                
+                if (isHead) {
+                    segmentGradient.addColorStop(0, '#2ea043');
+                    segmentGradient.addColorStop(1, '#1a7f37');
+                    
+                    // Draw eyes
+                    ctx.fillStyle = segmentGradient;
+                    ctx.fillRect(x, y, size, size);
+                    
+                    // Eyes
+                    ctx.fillStyle = '#000';
+                    const eyeSize = 3;
+                    ctx.fillRect(x + 4, y + 4, eyeSize, eyeSize);
+                    ctx.fillRect(x + size - 7, y + 4, eyeSize, eyeSize);
+                } else {
+                    const alpha = 1 - (i * 0.1);
+                    segmentGradient.addColorStop(0, `rgba(46, 160, 67, ${alpha})`);
+                    segmentGradient.addColorStop(1, `rgba(26, 127, 55, ${alpha})`);
+                    ctx.fillStyle = segmentGradient;
+                    ctx.fillRect(x, y, size, size);
+                }
+            }
+
+            // Draw food with pulsing animation
+            const foodPulse = Math.sin(animationFrame * 0.2 + food.pulseOffset) * 0.3 + 1;
+            const foodSize = (gridSize - 4) * foodPulse;
+            const foodOffset = (gridSize - foodSize) / 2;
+            
+            const foodGradient = ctx.createRadialGradient(
+                food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, 0,
+                food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, foodSize/2
+            );
+            foodGradient.addColorStop(0, '#ff6b6b');
+            foodGradient.addColorStop(1, '#ee5a52');
+            
+            ctx.fillStyle = foodGradient;
+            ctx.fillRect(
+                food.x * gridSize + foodOffset,
+                food.y * gridSize + foodOffset,
+                foodSize,
+                foodSize
+            );
+
+            // Update and draw particles
+            particles = particles.filter(particle => {
+                particle.update();
+                particle.draw();
+                return particle.life > 0;
+            });
+
+            // Draw pause indicator
+            if (gamePaused && gameStarted) {
+                ctx.fillStyle = 'rgba(240, 246, 252, 0.9)';
+                ctx.font = 'bold 32px -apple-system, BlinkMacSystemFont, "Segoe UI"';
+                ctx.textAlign = 'center';
+                ctx.fillText('⏸️ PAUSED', canvas.width / 2, canvas.height / 2);
+            }
+
+            // Draw start message with animation
+            if (!gameStarted) {
+                const alpha = (Math.sin(animationFrame * 0.05) + 1) / 2 * 0.5 + 0.5;
+                ctx.fillStyle = `rgba(139, 148, 158, ${alpha})`;
+                ctx.font = '20px -apple-system, BlinkMacSystemFont, "Segoe UI"';
+                ctx.textAlign = 'center';
+                ctx.fillText('🎮 Press any arrow key to start playing!', canvas.width / 2, canvas.height / 2);
+            }
+        }
+
+        // Enhanced update function
+        function update() {
+            if (!gameRunning || gamePaused || !gameStarted) return;
+
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+
+            // Check wall collision
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                handleGameOver();
+                return;
+            }
+
+            // Check self collision
+            for (let segment of snake) {
+                if (head.x === segment.x && head.y === segment.y) {
+                    handleGameOver();
+                    return;
+                }
+            }
+
+            snake.unshift(head);
+            playMoveSound();
+
+            // Check food collision
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                scoreElement.textContent = score;
+                playEatSound();
+                createParticles(food.x, food.y);
+                generateFood();
+            } else {
+                snake.pop();
+            }
+        }
+
+        // Enhanced game over with high score tracking
+        function handleGameOver() {
+            gameRunning = false;
+            playGameOverSound();
+            
+            // Check for high score
+            let isNewHighScore = false;
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('snakeHighScore', highScore);
+                highScoreElement.textContent = highScore;
+                isNewHighScore = true;
+            }
+            
+            finalScoreElement.textContent = score;
+            newHighScoreElement.style.display = isNewHighScore ? 'block' : 'none';
+            gameOverElement.style.display = 'flex';
+        }
+
+        // Sound toggle function
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundToggleElement.textContent = soundEnabled ? '🔊 Sound ON' : '🔇 Sound OFF';
+            
+            if (soundEnabled && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        }
+
+        // Restart game
+        function restartGame() {
+            snake = [{x: 12, y: 12}];
+            dx = 0;
+            dy = 0;
+            score = 0;
+            scoreElement.textContent = score;
+            gameRunning = true;
+            gamePaused = false;
+            gameStarted = false;
+            animationFrame = 0;
+            particles = [];
+            gameOverElement.style.display = 'none';
+            generateFood();
+        }
+
+        // Enhanced game loop with smooth timing
+        let lastTime = 0;
+        const targetFPS = 10;
+        const frameDelay = 1000 / targetFPS;
+
+        function gameLoop(currentTime = 0) {
+            if (currentTime - lastTime >= frameDelay) {
+                update();
+                draw();
+                lastTime = currentTime;
+            }
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Enhanced keyboard input with sound
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+
+            let moved = false;
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    if (dy !== 1) { 
+                        dx = 0; dy = -1; 
+                        if (!gameStarted) gameStarted = true;
+                        moved = true;
+                    }
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    if (dy !== -1) { 
+                        dx = 0; dy = 1; 
+                        if (!gameStarted) gameStarted = true;
+                        moved = true;
+                    }
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    if (dx !== 1) { 
+                        dx = -1; dy = 0; 
+                        if (!gameStarted) gameStarted = true;
+                        moved = true;
+                    }
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    if (dx !== -1) { 
+                        dx = 1; dy = 0; 
+                        if (!gameStarted) gameStarted = true;
+                        moved = true;
+                    }
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    if (gameStarted) {
+                        gamePaused = !gamePaused;
+                        playSound(400, 0.1);
+                    }
+                    break;
+                case 'm':
+                case 'M':
+                    toggleSound();
+                    break;
+            }
+            
+            if (moved && !gameStarted) {
+                playSound(600, 0.1);
+            }
+        });
+
+        // Initialize audio context on first user interaction
+        document.addEventListener('click', () => {
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        }, { once: true });
+
+        // Start game when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
